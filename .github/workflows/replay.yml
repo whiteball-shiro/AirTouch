@@ -10,10 +10,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: pip
+          cache-dependency-path: '*.txt'
       - run: python -m pip install -r desktop.txt
       - run: python replay.py
       - run: python -m pytest -q
-      - run: python -m pytest -q tests_qt/test_nav_tree.py
       - run: python prepare.py --bridge
       - run: python build/desktop/desktop.py --check
       - shell: pwsh
@@ -21,3 +22,13 @@ jobs:
           ./air_tools/build.ps1
           ./air_demo/build.ps1
 
+
+  offscreen-menu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install PyQt5==5.15.12 pytest==9.2.0
+      - run: python -m pytest -q tests_qt/test_nav_tree.py

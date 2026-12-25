@@ -307,7 +307,7 @@ Item {
 def _ensure_app() -> None:
     global _APP
     if QGuiApplication.instance() is None:
-        _APP = QGuiApplication([])
+        _APP = QGuiApplication(["AirTouchTests"])
 
 
 class NavTreeHarness:
