@@ -7,3 +7,15 @@ models/
 *.mp4
 *.avi
 *.env
+build/
+bin/
+*.dll
+*.exe
+*.task
+*.pyd
+reports/
+*.jsonl
+*.csv
+link.json
+health.txt
+startup.txt

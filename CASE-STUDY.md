@@ -1,5 +1,13 @@
 # From an anime gesture to a testable input rule
 
+**AI disclosure** — Most implementation and test code was generated with AI coding agents, including Codex. I set the design constraints, exercised the system in real use and guided revisions. The public snapshot was also assembled with AI.
+
+## When physical input takes over
+
+A hand can remain in view while I reach for a physical mouse. The desktop path checks for interruption before sending motion or clicks. A second click also depends on the foreground window and the time elapsed since the first successful dispatch. See [the desktop loop](integrated/desktop.py) and [offline mode tests](tests/test_mode_a.py).
+
+The source tree contains two generations of some detectors. The development tests exercise the base modules. The assembled desktop uses [six overrides](integrated/overrides/src) from the daily build, including separate pinch logic for the menu. A successful import check does not establish that every desktop interaction has been reproduced.
+
 ## What I owned
 
 I wanted a natural two-finger swipe to open a desktop menu. I defined the gesture, tried candidate behaviors on my own setup and decided which compromises were acceptable. One example was the ring finger. Requiring it to curl tightly can make the classifier easier to satisfy during a staged demo, but it changes how I actually move. I treated natural hand posture as a requirement and kept it separate from a synthetic test pass.

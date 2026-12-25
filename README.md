@@ -1,6 +1,27 @@
-# AirTouch · Two-finger swipe recognition
+# AirTouch · Touchless desktop control for Windows
 
-[中文说明](README.zh-CN.md) · [AI-assisted development notes](CASE-STUDY.md) · [Regression tests](tests/test_state_machine.py)
+[中文说明](README.zh-CN.md) · [Run the desktop app](WINDOWS.md) · [Development case study](CASE-STUDY.md) · [Windows tests](../../actions)
+
+**Built primarily with AI coding agents.** I relied on AI, including OpenAI Codex, for most of the implementation, debugging and test code. I defined the interactions, tried them at my desk, identified failures and directed revisions. AI also helped prepare this public snapshot.
+
+I wanted to open a desktop menu with two fingers. The harder question came later. If a webcam sees a pinch just as I reach for the mouse, which input should win?
+
+## Explore the project
+
+| Interaction | Implementation |
+|---|---|
+| Move a cursor, pinch to click, handle the second click | [Hand mapping](src/airtouch/mapper.py) · [Pinch logic](src/airtouch/pinch.py) · [Desktop dispatch](integrated/desktop.py) |
+| Give physical input priority and show visual feedback | [Windows hooks](integrated/overrides/src/airtouch/mouse_action.py) · [Photon](integrated/overrides/src/photon.py) |
+| Switch modes or navigate a supported foreground app | [Gesture routing](integrated/menu_nav.py) · [Three-finger recognition](route_c/three_swipe.py) · [Recovery](route_c/recovery_guard.py) |
+| Try a gesture without launching a system action | [AirDemo](air_demo) · [Skeleton preview](preview.py) |
+| Browse media and manage windows | [AirLive](air_live) · [AirBili](air_bili) · [AirControl & AirWindow](air_tools) |
+| Investigate difficult cases | [Tracking loss](airtouch_loss_diag.py) · [Scroll experiment](scroll_preview.py) · [Pinch timing](compare_timing.py) |
+
+**Attribution.** SAO Utils 2 supplies its menu hierarchy, theme and original navigation UI. AirTouch contributes gesture recognition, input arbitration and the [adapter](integrated/ModeLauncher.qml.in) that sends actions to that UI. The host and its assets are not distributed here.
+
+**Snapshot status.** Frozen personal project. The Windows source build, C# companion apps and optional host adapter have different setup requirements. Read [Windows setup and limitations](WINDOWS.md) before enabling real input. The offline suite covers 321 Python tests plus 11 isolated Qt tests. No live recognition rate is claimed.
+
+## One reproducible failure case
 
 A downward swipe should open a menu once. If a camera loses one hand and picks up another lower in the frame, the apparent motion can look exactly like a swipe. **Should the menu still open?**
 
@@ -27,7 +48,7 @@ The replay feeds twelve observations at 40 ms intervals into the same state mach
 | Upward | Reverse the vertical displacement | Zero events |
 | Hand swap | Keep the downward path and change track identity at 240 ms | Zero events |
 
-**15 tests passed locally.** They cover pose geometry, short and long gaps, reversals, cooldown, focus reset and dry-run dispatch. Synthetic trajectories cannot establish webcam accuracy, user comfort or live latency.
+**This focused suite has 15 tests.** They cover pose geometry, short and long gaps, reversals, cooldown, focus reset and dry-run dispatch. Synthetic trajectories cannot establish webcam accuracy, user comfort or live latency.
 
 ## Optional webcam preview
 
@@ -43,12 +64,5 @@ if ((Get-FileHash models/hand_landmarker.task).Hash -ne 'FBC2A30080C3C557093B5DD
 
 Use an available camera index. Hold the index and middle fingers together, swipe down, then relax the hand before repeating. Press Q or Esc to quit. The preview loads config.json. Replay uses controlled defaults instead. Model loading and an empty frame were checked locally. The extracted preview has not been validated with a volunteer.
 
-## What is included
 
-- [Hand tracking](src/hand_tracker.py) selects a target and flags uncertain identity.
-- [Pose geometry](src/gesture.py) evaluates finger angles and palm scale.
-- [Temporal recognition](src/state_machine.py) combines pose, movement, tracking continuity and release.
-- [Replay](replay.py) runs without a model. [Synthetic hand builder](synthetic.py) generates 21 landmarks per observation.
-- [Windows adapter](src/action.py) is retained for a dry-run test. The two examples do not invoke real desktop actions.
-
-This is a frozen, independently runnable extract. The full personal installation also integrated with SAO Utils 2. The desktop service, launcher, theme, menu navigation and local settings are excluded. No affiliation with SAO Utils or MediaPipe is implied. No maintenance or cross-device accuracy guarantee is offered.
+The preview processes frames locally. The media companions access third-party sites when run. The tests use synthetic observations and a mock menu host. Generated connection keys, browser profiles, personal recordings, proprietary themes, model weights and binaries are excluded.

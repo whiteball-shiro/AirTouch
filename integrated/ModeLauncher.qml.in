@@ -1,0 +1,21 @@
+import QtQuick 2.12
+import "../../com.gpbeta.theme.sao/qml" as Original
+
+
+Original.ThemeLauncher {
+    id: host
+    property NativeNavigator navigator: NativeNavigator {
+        id: nav
+        rootView: host.channel && host.channel.navigating ? host.view : null
+        allowConfirm: true
+        nativePress: true
+        onLastOutcomeChanged: console.log("MenuNav native", lastOutcome, depth, index)
+    }
+    property ModeLink channel: ModeLink {
+        controller: nav
+        focusOnly: false
+        enabledForSession: true
+        endpoint: "__ENDPOINT__"
+        sessionKey: "__SESSION_KEY__"
+    }
+}

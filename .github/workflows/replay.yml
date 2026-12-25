@@ -10,6 +10,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r desktop.txt
       - run: python replay.py
       - run: python -m pytest -q
+      - run: python -m pytest -q tests_qt/test_nav_tree.py
+      - run: python prepare.py --bridge
+      - run: python build/desktop/desktop.py --check
+      - shell: pwsh
+        run: |
+          ./air_tools/build.ps1
+          ./air_demo/build.ps1
+
