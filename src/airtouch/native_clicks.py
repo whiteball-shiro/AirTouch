@@ -29,7 +29,7 @@ class PadEventLogger:
         self.os_dblclk_ms = int(os_dblclk_ms)
         self.trial_tag = str(trial_tag)
         self._start_mono = time.perf_counter()
-        self._finalized = False
+        self._final_summary = None
 
         self.single_count = 0
         self.double_count = 0
@@ -136,9 +136,8 @@ class PadEventLogger:
         }
 
     def finalize(self) -> dict[str, Any]:
-        if self._finalized:
-            return self.build_summary()
-        self._finalized = True
+        if self._final_summary is not None:
+            return self._final_summary
         summary = self.build_summary()
         self._write_record({"event": "session_end", "summary": summary})
         if not self._fh.closed:
@@ -147,6 +146,7 @@ class PadEventLogger:
             json.dumps(summary, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
+        self._final_summary = summary
         return summary
 
 

@@ -411,6 +411,8 @@ def test_scroll_pad_event_logger(tmp_path):
     logger.record_wheel(delta=-360, x=400, y=300, top_line=144)
     logger.record_wheel(delta=120, x=400, y=300, top_line=141)
     s1 = logger.finalize()
+    # Repeat after a synthetic elapsed-time change to catch rounding-dependent drift.
+    logger._start_mono -= 2.0
     s2 = logger.finalize()
     assert s1 == s2
     assert s1["native_wheel_events"] == 2

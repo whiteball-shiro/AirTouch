@@ -27,7 +27,7 @@ class ScrollPadEventLogger:
         self.trial_tag = str(trial_tag)
         self.wheel_scroll_lines = int(wheel_scroll_lines)
         self._start_mono = time.perf_counter()
-        self._finalized = False
+        self._final_summary = None
 
         self.total_wheel_events: int = 0
         self.wheel_up_events: int = 0      # delta > 0 (browse UP / content DOWN)
@@ -112,9 +112,8 @@ class ScrollPadEventLogger:
         }
 
     def finalize(self) -> dict[str, Any]:
-        if self._finalized:
-            return self.build_summary()
-        self._finalized = True
+        if self._final_summary is not None:
+            return self._final_summary
         summary = self.build_summary()
         self._write({"event": "session_end", "summary": summary})
         if not self._fh.closed:
@@ -123,4 +122,5 @@ class ScrollPadEventLogger:
             json.dumps(summary, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
+        self._final_summary = summary
         return summary

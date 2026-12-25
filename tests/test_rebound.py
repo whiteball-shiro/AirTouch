@@ -535,6 +535,8 @@ def test_pad_event_logger_persistence_and_summary(tmp_path):
     logger.record_event("triple", x=460, y=130, mode="single", gap_ms=150, button="中按钮 64px")
 
     s1 = logger.finalize()
+    # Repeat after a synthetic elapsed-time change to catch rounding-dependent drift.
+    logger._start_mono -= 2.0
     s2 = logger.finalize()  # idempotent
     assert s1 == s2
     assert logger.events_path.exists()
